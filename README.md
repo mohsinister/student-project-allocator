@@ -18,6 +18,7 @@ D1 is used instead of an actual `.xlsx` file because concurrent submissions and 
 - Atomic D1 transaction protects against simultaneous submissions.
 - Admin control panel protected by `ADMIN_TOKEN`; students do not need accounts. The panel lists all 55 projects, lets instructors mark unassigned projects unavailable/available, and shows live group/project counts. Assigned projects are locked and cannot be changed.
 - CSV export opens in Excel / Google Sheets.
+- Admins can delete one group allocation to release its project back to the available pool, or reset all group registrations at once. Both actions require the admin token and an explicit confirmation. Reset preserves projects manually marked unavailable.
 - 55 seeded project ideas, each with a MongoDB backend and frontend starting brief. Students define detailed features, scope, user stories, and requirements themselves.
 
 ## Deploy to Cloudflare
@@ -64,4 +65,4 @@ Create a local D1 database using Wrangler's local D1 workflow and apply `schema.
 - There are exactly 55 projects. Only projects marked available and not yet assigned can be drawn. Once the available pool is exhausted, new pairs receive a “no projects left” message. Projects marked unavailable remain in the pool and can be re-enabled by the instructor until assigned.
 - The backend stores enrollment numbers as text to preserve leading zeroes.
 - This is designed for class use, not high-security identity verification. Since students do not log in, a pair could submit someone else's enrollment numbers. Verify entries against your official class list if this matters.
-- To reset for a new semester, back up/export the CSV, then clear `assignments` and reseed projects only if you intend to reset all allocations.
+- To reset registrations for a new semester, use **Reset all groups** in `/admin`. This deletes all group registrations and releases assigned projects while preserving each project’s availability setting. Export a CSV backup first if you need to retain the old register.

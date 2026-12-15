@@ -59,6 +59,30 @@ export default {
     return json({error:"Assignment could not be completed. Please retry once."},409);
    }
   }
+  if (url.pathname === "/api/admin/assignments/delete" && request.method === "POST") {
+   if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({error:"Unauthorized"},401);
+   let body; try { body=await request.json(); } catch { return json({error:"Invalid request."},400); }
+   const id=Number(body.id);
+   if (!Number.isInteger(id) || id<1) return json({error:"A valid group allocation is required."},400);
+   const assignment=await env.DB.prepare("SELECT id,project_id FROM assignments WHERE id=?").bind(id).first();
+   if (!assignment) return json({error:"This group allocation no longer exists. Refresh the page."},404);
+   // D1 batch is transactional: release the project and remove its group allocation together.
+   await env.DB.batch([
+    env.DB.prepare("UPDATE projects SET assigned=0 WHERE id=?").bind(assignment.project_id),
+    env.DB.prepare("DELETE FROM assignments WHERE id=?").bind(id)
+   ]);
+   return json({success:true,deletedAssignmentId:id,releasedProjectId:assignment.project_id});
+  }
+  if (url.pathname === "/api/admin/reset" && request.method === "POST") {
+   if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({error:"Unauthorized"},401);
+   const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM assignments").first();
+   // Preserve each project's available flag; only clear assignment state and registrations.
+   await env.DB.batch([
+    env.DB.prepare("UPDATE projects SET assigned=0 WHERE id IN (SELECT project_id FROM assignments)"),
+    env.DB.prepare("DELETE FROM assignments")
+   ]);
+   return json({success:true,deletedGroups:count.total||0});
+  }
   if (url.pathname === "/api/admin/assignments" && request.method === "GET") {
    if (!env.ADMIN_TOKEN || request.headers.get("authorization") !== `Bearer ${env.ADMIN_TOKEN}`) return json({error:"Unauthorized"},401);
    const {results}=await env.DB.prepare(`SELECT a.id,a.class_name,a.section,a.student1_name,a.student1_enrollment,
