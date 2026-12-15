@@ -1,0 +1,11 @@
+const form=document.querySelector("#assignmentForm"), button=document.querySelector("#drawButton"), result=document.querySelector("#result");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function refresh(){try{const r=await fetch("/api/projects");const d=await r.json();document.querySelector("#availability").textContent=`${d.remaining} / ${d.total} projects left`;}catch{document.querySelector("#availability").textContent="Availability unavailable";}}
+refresh();
+form.addEventListener("submit",async e=>{e.preventDefault();button.disabled=true;button.textContent="Drawing your project…";result.classList.add("hidden");
+const data=Object.fromEntries(new FormData(form).entries());
+try{const r=await fetch("/api/assign",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not assign a project.");
+const a=d.assignment;result.innerHTML=`<div class="eyebrow">${d.alreadyAssigned?"YOUR EXISTING ASSIGNMENT":"PROJECT SUCCESSFULLY ASSIGNED"}</div><h2>${esc(a.title)}</h2><span class="tag">${esc(a.category)}</span><p>${esc(a.brief)}</p><p class="meta">Group: ${esc(a.student1_name)} (${esc(a.student1_enrollment)}) + ${esc(a.student2_name)} (${esc(a.student2_enrollment)})<br>Class ${esc(a.class_name)} · Section ${esc(a.section)}</p><p>That is your project. Now define your own features, requirements, user roles, design, and scope with your partner. Build the backend with MongoDB and create your own frontend.</p>${d.alreadyAssigned?'<p class="meta">This pair was already registered. The original project is shown; no new project was drawn.</p>':''}`;
+result.classList.remove("hidden");result.scrollIntoView({behavior:"smooth",block:"center"});refresh();
+}catch(err){result.innerHTML=`<p>${esc(err.message)}</p>`;result.classList.remove("hidden");}finally{button.disabled=false;button.innerHTML='Draw our project <span>↗</span>';}
+});

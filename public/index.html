@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Draw | Student Project Allocator</title><link rel="stylesheet" href="/styles.css"></head>
+<body><main class="shell">
+<header class="hero"><div class="eyebrow">MONGODB + FRONTEND • GROUP PROJECTS</div><h1>Project <span>Draw.</span></h1>
+<p>Enter your group details and draw one unique project. Your assignment is final, so choose your partner carefully.</p></header>
+<section class="panel"><div class="panel-head"><div><div class="eyebrow">GROUP REGISTRATION</div><h2>Who's working together?</h2></div><div id="availability" class="availability">Loading projects…</div></div>
+<form id="assignmentForm">
+<div class="grid two"><label>Class<input name="className" required maxlength="60" placeholder="e.g. BSCS-5"></label><label>Section<input name="section" required maxlength="30" placeholder="e.g. A"></label></div>
+<div class="student-grid">
+<div class="student"><div class="student-label">STUDENT 01</div><label>Full name<input name="student1Name" required maxlength="100" placeholder="Student name"></label><label>Enrollment number<input name="student1Enrollment" required maxlength="50" placeholder="e.g. 23-ABC-001"></label></div>
+<div class="student"><div class="student-label">STUDENT 02</div><label>Full name<input name="student2Name" required maxlength="100" placeholder="Student name"></label><label>Enrollment number<input name="student2Enrollment" required maxlength="50" placeholder="e.g. 23-ABC-002"></label></div>
+</div>
+<div class="notice"><strong>Before you draw:</strong> A pair can receive only one project. Projects are unique across all groups, and assignments cannot be changed after they are issued. The same pair can retrieve its original assignment by submitting the same class, section, and enrollment numbers.</div>
+<button id="drawButton" type="submit">Draw our project <span>↗</span></button><p class="fine">No student account or login required.</p>
+</form></section>
+<section id="result" class="result hidden" aria-live="polite"></section>
+<footer>MongoDB for data • Build the frontend your way • Define your own requirements</footer>
+</main><script src="/app.js"></script></body></html>
